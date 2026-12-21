@@ -1,0 +1,71 @@
+{
+  "report_id": "CAIRN-TR-2026-04",
+  "title": "Motif-UI: Compiler- and Browser-Verified Frontend Suite for Compact Multimodal Models (2B-4B)",
+  "status": "harness_verified",
+  "repository": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-ui",
+  "license": "Apache-2.0",
+  "target_models": [
+    "Qwen/Qwen3.5-4B",
+    "google/gemma-4-E2B-it",
+    "google/gemma-4-E4B-it"
+  ],
+  "verifier": {
+    "node_version": "v22.17.1",
+    "typescript_version": "5.9.3",
+    "vite_version": "6.4.6",
+    "chrome_version": "145.0.7632.160",
+    "viewports": [
+      { "name": "desktop", "width": 1440, "height": 900 },
+      { "name": "mobile", "width": 390, "height": 844 }
+    ],
+    "reward_weights": {
+      "typecheck_and_build": 0.2,
+      "runtime_clean": 0.15,
+      "responsive_clean": 0.15,
+      "wcag_contrast_clean": 0.15,
+      "a11y_clean": 0.1,
+      "anti_slop_clean": 0.1,
+      "behavior_passed": 0.15
+    },
+    "tasks_total": 12,
+    "categories": [
+      "tables",
+      "dialogs",
+      "forms",
+      "dashboards",
+      "navigation",
+      "telemetry"
+    ],
+    "total_playwright_assertions": 137
+  },
+  "reference_verification": {
+    "batch_all_12_sec": 26.56,
+    "batch_mean_task_sec": 2.21,
+    "single_shot_mean_ms": 3118,
+    "pass_count": 12,
+    "total_count": 12,
+    "pass_rate_pct": 100.0,
+    "mean_shaped_reward": 1.0,
+    "pytest_summary": {
+      "passed": 22,
+      "failed": 0,
+      "warnings": 0,
+      "duration_sec": 53.0
+    },
+    "per_task": [
+      { "task_id": "sortable_benchmark_table", "category": "tables", "assertions": 12, "typecheck_ms": 891, "build_ms": 708, "browser_ms": 1505, "total_ms": 3109, "shaped_reward": 1.0 },
+      { "task_id": "diff_comparison_view", "category": "tables", "assertions": 10, "typecheck_ms": 907, "build_ms": 714, "browser_ms": 1549, "total_ms": 3190, "shaped_reward": 1.0 },
+      { "task_id": "native_confirm_dialog", "category": "dialogs", "assertions": 14, "typecheck_ms": 889, "build_ms": 761, "browser_ms": 1537, "total_ms": 3196, "shaped_reward": 1.0 },
+      { "task_id": "settings_drawer_dialog", "category": "dialogs", "assertions": 14, "typecheck_ms": 878, "build_ms": 769, "browser_ms": 1571, "total_ms": 3225, "shaped_reward": 1.0 },
+      { "task_id": "validated_deployment_form", "category": "forms", "assertions": 16, "typecheck_ms": 819, "build_ms": 794, "browser_ms": 1529, "total_ms": 3145, "shaped_reward": 1.0 },
+      { "task_id": "inference_pricing_calculator", "category": "forms", "assertions": 8, "typecheck_ms": 829, "build_ms": 761, "browser_ms": 1447, "total_ms": 3041, "shaped_reward": 1.0 },
+      { "task_id": "live_telemetry_cards", "category": "dashboards", "assertions": 9, "typecheck_ms": 857, "build_ms": 755, "browser_ms": 1455, "total_ms": 3077, "shaped_reward": 1.0 },
+      { "task_id": "empty_error_retry_view", "category": "dashboards", "assertions": 9, "typecheck_ms": 897, "build_ms": 764, "browser_ms": 1477, "total_ms": 3143, "shaped_reward": 1.0 },
+      { "task_id": "keyboard_tab_panel", "category": "navigation", "assertions": 15, "typecheck_ms": 808, "build_ms": 720, "browser_ms": 1437, "total_ms": 2970, "shaped_reward": 1.0 },
+      { "task_id": "command_search_filter", "category": "navigation", "assertions": 10, "typecheck_ms": 862, "build_ms": 721, "browser_ms": 1488, "total_ms": 3075, "shaped_reward": 1.0 },
+      { "task_id": "filterable_log_inspector", "category": "telemetry", "assertions": 9, "typecheck_ms": 846, "build_ms": 720, "browser_ms": 1479, "total_ms": 3048, "shaped_reward": 1.0 },
+      { "task_id": "toast_notification_queue", "category": "telemetry", "assertions": 11, "typecheck_ms": 886, "build_ms": 772, "browser_ms": 1530, "total_ms": 3192, "shaped_reward": 1.0 }
+    ]
+  },
+  "baseline_results": []
+}
