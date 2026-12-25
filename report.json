@@ -1,7 +1,7 @@
 {
   "report_id": "CAIRN-TR-2026-04",
   "title": "Motif-UI: Compiler- and Browser-Verified Frontend Suite for Compact Multimodal Models (2B-4B)",
-  "status": "harness_verified",
+  "status": "baseline_qwen35_4b_complete",
   "repository": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-ui",
   "license": "Apache-2.0",
   "target_models": [
@@ -67,5 +67,43 @@
       { "task_id": "toast_notification_queue", "category": "telemetry", "assertions": 11, "typecheck_ms": 886, "build_ms": 772, "browser_ms": 1530, "total_ms": 3192, "shaped_reward": 1.0 }
     ]
   },
-  "baseline_results": []
+  "baseline_results": [
+    {
+      "run_id": "motif-ui-20261225T083421Z",
+      "model": "Qwen3.5-4B-Q4_K_M",
+      "backend": "llama.cpp b13559 CUDA 13.5 (RTX 3050m 4 GB, 8K Q8_0 KV, --reasoning-budget -1)",
+      "n": 12,
+      "pass_all_pct": 0.0,
+      "pass_with_repair_pct": 0.0,
+      "raw": {
+        "typecheck_pct": 33.33,
+        "build_pct": 33.33,
+        "runtime_clean_pct": 25.0,
+        "responsive_clean_pct": 33.33,
+        "wcag_contrast_clean_pct": 25.0,
+        "a11y_clean_pct": 0.0,
+        "anti_slop_clean_pct": 33.33,
+        "behavior_passed_pct": 0.0,
+        "mean_reward": 0.225,
+        "mean_tokens": 4039.2,
+        "mean_tok_per_s": 29.16
+      },
+      "after_r1_feedback": {
+        "typecheck_pct": 66.67,
+        "build_pct": 66.67,
+        "runtime_clean_pct": 66.67,
+        "responsive_clean_pct": 66.67,
+        "wcag_contrast_clean_pct": 66.67,
+        "a11y_clean_pct": 50.0,
+        "anti_slop_clean_pct": 66.67,
+        "behavior_passed_pct": 8.33,
+        "mean_reward": 0.5625
+      },
+      "vram_with_chrome": {
+        "peak_dedicated_mib": 3768.0,
+        "shared_delta_mib": 205.2,
+        "true_full_gpu": false
+      }
+    }
+  ]
 }

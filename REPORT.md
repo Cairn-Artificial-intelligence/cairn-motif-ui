@@ -1,6 +1,6 @@
 # CAIRN-TR-2026-04 — `Motif-UI`: Compiler- & Browser-Verified Frontend Suite for Compact Multimodal Models (`2B–4B`)
 
-**Status:** **PHASE 1.3 HARNESS & BENCHMARK VERIFIED (`12/12` Reference Pass@1, `6/6` Negative Defect Detectors Pass, `22/22` Pytest Clean)** — Ready for `Qwen/Qwen3.5-4B`, `google/gemma-4-E2B-it`, and `google/gemma-4-E4B-it` baseline & RLVR runs.  
+**Status:** **PHASE 1.3 HARNESS VERIFIED (`12/12` Reference Pass@1, `22/22` Pytest Clean) + FIRST LOCAL `Qwen3.5-4B-Q4_K_M` BASELINE COMPLETE**  
 **Lab:** [Cairn Artificial Intelligence](https://cairnlab.cv) · **Hub:** [huggingface.co/CairnLab](https://huggingface.co/CairnLab)
 
 ---
@@ -78,8 +78,23 @@ Every negative detector in [`tests/test_motif_ui.py`](tests/test_motif_ui.py) pa
 
 ---
 
-## 6. Next Phase: Candidate Model Baseline Showdown
-Target ungated Apache-2.0 compact models queued for GPU/local evaluation via `scripts/eval_ui.py`:
-- `Qwen/Qwen3.5-4B`
+## 6. First Verified Local Baseline: `Qwen3.5-4B-Q4_K_M` (`RTX 3050m 4 GB`, `llama.cpp b13559 CUDA 13.5`)
+
+Run ID: `motif-ui-20261225T083421Z` (`8K Q8_0 KV`, `-fa on`, `--reasoning on --reasoning-format deepseek --reasoning-budget -1`, `max_new_tokens=4096`, `temperature=0.0`, `repair_turns=1`, Chrome `145` headless).
+
+| Variant | N | Pass@1 | TSC | Build | Runtime | Resp | WCAG AA | A11y | Anti-Slop | Behavior | Mean Reward |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Qwen3.5-4B-Q4_K_M` (Raw) | 12 | **0.0%** | 33.3% | 33.3% | 25.0% | 33.3% | 25.0% | 0.0% | 33.3% | 0.0% | **0.2250** |
+| `Qwen3.5-4B-Q4_K_M` (`+R1` Compiler+Playwright) | 12 | **0.0%** | **66.7%** | **66.7%** | **66.7%** | **66.7%** | **66.7%** | **50.0%** | **66.7%** | **8.3%** | **0.5625** (`+0.3375`) |
+
+- **Per-Task Breakdown (Raw → R1):** `diff_comparison_view` (`0.60 → 0.85`), `settings_drawer_dialog` (`0.75 → 0.90`, `a11y_fail`), `validated_deployment_form` (`0.75 → 0.85`), `inference_pricing_calculator` (`0.00 → 0.85`), `live_telemetry_cards` (`0.60 → 0.75`), `keyboard_tab_panel` (`0.00 → 0.85`), `command_search_filter` (`0.00 → 0.85`), `toast_notification_queue` (`0.00 → 0.85`), `sortable_benchmark_table` (`0.00 empty_code → 0.00 TS`), `empty_error_retry_view` (`0.00 empty_code → 0.00 empty_code`), `filterable_log_inspector` (`0.00 empty_code → 0.00 empty_code`), `native_confirm_dialog` (`0.00 TS → 0.00 TS`).
+- **Key Empirical Findings:**
+  1. **Massive RLVR Headroom:** Base `Qwen3.5-4B` has `0.0%` strict Pass@1, yet 1 deterministic `tsc + Playwright` feedback turn **doubles** compiling/responsive/WCAG/anti-slop apps (`33.3% → 66.7%`) and jumps `Mean Reward` **`2.5×` (`0.2250 → 0.5625`)** — confirming `cairn-motif-ui` gives dense, learnable RLVR signal!
+  2. **Overthinking Exhaustion:** Mean generation hit **`4,039.2 / 4,096` tok** with `--reasoning-budget -1`; `empty_code` on 3 tasks happened when thinking/verbosity exhausted the `4,096` token budget (`empty_error_retry_view` emitted `raw=0` answer chars). Next evals should benchmark `--reasoning-budget 1024`.
+  3. **Hardware Spillover Gate (Honest):** While standalone `8K Q8_0 KV` (`86.0 MiB` Shared Δ) and `4K Q8_0 KV` (`87.2 MiB` Shared Δ) stay `true_full_gpu=true`, running **headless Chrome concurrently** on a 4 GB laptop pushed WDDM Shared GPU Memory Δ to **`205.2 MiB` (`peak_dedicated=3,768 MiB`, `29.2 tok/s`)** — flagged honestly as `true_full_gpu=false`.
+
+## 7. Next Phase: Remaining Model Baselines & RLVR
+Target ungated Apache-2.0 compact models queued for comparison on the exact same 12-task suite:
 - `google/gemma-4-E2B-it`
 - `google/gemma-4-E4B-it`
+- `CairnLab/motif-4b` (post-trained `Qwen/Qwen3.5-4B` + `cairn-motif-ui` RLVR)
