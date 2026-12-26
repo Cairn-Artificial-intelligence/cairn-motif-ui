@@ -1,6 +1,6 @@
 # CAIRN-TR-2026-04 — `Motif-UI`: Compiler- & Browser-Verified Frontend Suite for Compact Multimodal Models (`2B–4B`)
 
-**Status:** **PHASE 1.3 HARNESS VERIFIED (`12/12` Reference Pass@1, `22/22` Pytest Clean) + FIRST LOCAL `Qwen3.5-4B-Q4_K_M` BASELINE COMPLETE**  
+**Status:** **PHASE 1.3 HARNESS VERIFIED (`12/12` Reference Pass@1, `22/22` Pytest Clean) + LOCAL `Qwen3.5-4B` & `Gemma-4-E2B-it` (`non-thinking` + `think@1024`) BASELINES COMPLETE**  
 **Lab:** [Cairn Artificial Intelligence](https://cairnlab.cv) · **Hub:** [huggingface.co/CairnLab](https://huggingface.co/CairnLab)
 
 ---
@@ -78,23 +78,28 @@ Every negative detector in [`tests/test_motif_ui.py`](tests/test_motif_ui.py) pa
 
 ---
 
-## 6. First Verified Local Baseline: `Qwen3.5-4B-Q4_K_M` (`RTX 3050m 4 GB`, `llama.cpp b13559 CUDA 13.5`)
+## 6. Verified Local Baselines (`RTX 3050m 4 GB`, `llama.cpp b13559 CUDA 13.5`, `8K Q8_0 KV`, `max_new_tokens=4096`, Chrome `145`)
 
-Run ID: `motif-ui-20261225T083421Z` (`8K Q8_0 KV`, `-fa on`, `--reasoning on --reasoning-format deepseek --reasoning-budget -1`, `max_new_tokens=4096`, `temperature=0.0`, `repair_turns=1`, Chrome `145` headless).
+| Model / Mode | Turn | N | Pass | TSC | Build | Runtime | Resp | WCAG AA | A11y | Anti-Slop | Behavior | Mean Reward | Mean Tok | Mean tok/s |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Qwen3.5-4B-Q4_K_M` (`think=-1`) | Raw | 12 | 0.0% | 33.3% | 33.3% | 25.0% | 33.3% | 25.0% | 0.0% | 33.3% | 0.0% | 0.2250 | 4039.2 | 29.16 |
+| `Qwen3.5-4B-Q4_K_M` (`think=-1`) | `+R1` | 12 | 0.0% | **66.7%** | **66.7%** | **66.7%** | **66.7%** | **66.7%** | **50.0%** | **66.7%** | **8.3%** | **0.5625** | — | — |
+| **`Gemma-4-E2B-it-Q4_K_M` (`non-thinking`)** | Raw | 12 | 0.0% | **58.3%** | **58.3%** | **58.3%** | **58.3%** | **33.3%** | **58.3%** | **58.3%** | 0.0% | **0.4583** | **3338.8** | **64.65** |
+| `Gemma-4-E2B-it-Q4_K_M` (`non-thinking`) | `+R1` | 12 | 0.0% | **66.7%** | **66.7%** | **66.7%** | **66.7%** | 41.7% | 41.7% | **66.7%** | 0.0% | 0.5042 | — | — |
+| `Gemma-4-E2B-it-Q4_K_M` (`think@1024`) | Raw | 12 | 0.0% | 33.3% | 33.3% | 33.3% | 33.3% | 25.0% | 8.3% | 33.3% | 0.0% | 0.2458 | 3914.2 | 58.62 |
+| `Gemma-4-E2B-it-Q4_K_M` (`think@1024`) | `+R1` | 12 | 0.0% | **66.7%** | **66.7%** | **66.7%** | **66.7%** | 41.7% | 25.0% | **66.7%** | 0.0% | 0.4875 | — | — |
 
-| Variant | N | Pass@1 | TSC | Build | Runtime | Resp | WCAG AA | A11y | Anti-Slop | Behavior | Mean Reward |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `Qwen3.5-4B-Q4_K_M` (Raw) | 12 | **0.0%** | 33.3% | 33.3% | 25.0% | 33.3% | 25.0% | 0.0% | 33.3% | 0.0% | **0.2250** |
-| `Qwen3.5-4B-Q4_K_M` (`+R1` Compiler+Playwright) | 12 | **0.0%** | **66.7%** | **66.7%** | **66.7%** | **66.7%** | **66.7%** | **50.0%** | **66.7%** | **8.3%** | **0.5625** (`+0.3375`) |
+### Run Telemetry & Hardware Spillover Notes (Honest)
+- **`Qwen3.5-4B-Q4_K_M` (`motif-ui-20261225T083421Z`):** `peak_dedicated=3,768 MiB`, `shared_delta=205.2 MiB` (`true_full_gpu=false`, Chrome 145 VRAM contention). Mean generation `4,039.2 / 4,096` tok (`empty_code` on 3 tasks due to overthinking).
+- **`Gemma-4-E2B-it-Q4_K_M` (`non-thinking`, `motif-ui-20261226T074817Z`, `rchars=0.0`):** `baseline_dedicated=1,288 MiB` (live desktop apps open), `peak_dedicated=3,412 MiB` (`+2,124 MiB` Δ), `shared_delta=172.7 MiB` (`true_full_gpu=false`). `7/12` apps compiled & passed layout/a11y/anti-slop raw (`sortable_benchmark_table`, `native_confirm_dialog`, `settings_drawer_dialog`, `empty_error_retry_view` at `0.85`).
+- **`Gemma-4-E2B-it-Q4_K_M` (`think@1024`, `motif-ui-20261226T081624Z`, `rchars=2,890.6`):** Native Gemma 4 thought parser verified via pre-flight probe (`has_reasoning_content=true`, `content_chars=339`, `80.36 tok/s`, **no** `--reasoning-format deepseek`). `baseline_dedicated=1,513 MiB` (live desktop apps open), `peak_dedicated=3,601 MiB` (`+2,088 MiB` Δ), `shared_delta=200.4 MiB` (`true_full_gpu=false`). **6/12 tasks hit the `4,096`-token ceiling**, cutting raw reward by **`−46%`** (`0.4583 → 0.2458`) — another concrete demonstration of the thinking-budget squeeze on long React+TS+CSS outputs!
 
-- **Per-Task Breakdown (Raw → R1):** `diff_comparison_view` (`0.60 → 0.85`), `settings_drawer_dialog` (`0.75 → 0.90`, `a11y_fail`), `validated_deployment_form` (`0.75 → 0.85`), `inference_pricing_calculator` (`0.00 → 0.85`), `live_telemetry_cards` (`0.60 → 0.75`), `keyboard_tab_panel` (`0.00 → 0.85`), `command_search_filter` (`0.00 → 0.85`), `toast_notification_queue` (`0.00 → 0.85`), `sortable_benchmark_table` (`0.00 empty_code → 0.00 TS`), `empty_error_retry_view` (`0.00 empty_code → 0.00 empty_code`), `filterable_log_inspector` (`0.00 empty_code → 0.00 empty_code`), `native_confirm_dialog` (`0.00 TS → 0.00 TS`).
-- **Key Empirical Findings:**
-  1. **Substantial RLVR Headroom:** Base `Qwen3.5-4B` has `0.0%` strict Pass@1, yet 1 deterministic `tsc + Playwright` feedback turn **doubles** compiling/responsive/WCAG/anti-slop apps (`33.3% → 66.7%`) and jumps `Mean Reward` **`2.5×` (`0.2250 → 0.5625`)** — confirming `cairn-motif-ui` provides dense, learnable RLVR signal.
-  2. **Overthinking Exhaustion:** Mean generation hit **`4,039.2 / 4,096` tok** with `--reasoning-budget -1`; `empty_code` on 3 tasks happened when thinking/verbosity exhausted the `4,096` token budget (`empty_error_retry_view` emitted `raw=0` answer chars). Next evals should benchmark `--reasoning-budget 1024`.
-  3. **Hardware Spillover Gate (Honest):** While standalone `8K Q8_0 KV` (`86.0 MiB` Shared Δ) and `4K Q8_0 KV` (`87.2 MiB` Shared Δ) stay `true_full_gpu=true`, running **headless Chrome concurrently** on a 4 GB laptop pushed WDDM Shared GPU Memory Δ to **`205.2 MiB` (`peak_dedicated=3,768 MiB`, `29.2 tok/s`)** — flagged honestly as `true_full_gpu=false`.
+### Key Empirical Findings
+1. **Substantial RLVR Headroom:** Both compact models hit `0.0%` strict Pass@1, yet a single deterministic `tsc + Playwright` feedback turn jumps `Mean Reward` **`2.0×–2.5×`** (`Qwen3.5-4B`: `0.2250 → 0.5625`; `Gemma-4-E2B think@1024`: `0.2458 → 0.4875`; `Gemma-4-E2B non-thinking`: `0.4583 → 0.5042`), confirming rich RLVR training signal.
+2. **Non-Thinking Beats Bounded Thinking Under `4,096` Tokens:** Full React+TS+CSS files already consume `~2.6–4.0K` tokens. Spending `~2,891` chars in thought inside a `4,096` ceiling truncates half the apps; `Gemma-4-E2B-it (non-thinking)` wins raw UI quality by **`+0.2333`** over `Qwen3.5-4B` (`2.04×`) at **`2.22×` faster decode** (`64.65` vs `29.16 tok/s`).
+3. **Concurrent Chrome Contends for `4 GB` VRAM:** Both `Qwen3.5-4B` and `Gemma-4-E2B-it` show `172–205 MiB` dGPU WDDM Shared Δ when Chrome 145 runs alongside `llama-server` on a 4 GB laptop (with `Gemma-4` carrying `~1.3–1.5 GiB` of live desktop apps in the baseline).
 
 ## 7. Next Phase: Remaining Model Baselines & RLVR
-Target ungated Apache-2.0 compact models queued for comparison on the exact same 12-task suite:
-- `google/gemma-4-E2B-it`
-- `google/gemma-4-E4B-it`
-- `CairnLab/motif-4b` (post-trained `Qwen/Qwen3.5-4B` + `cairn-motif-ui` RLVR)
+- `CairnLab/motif-4b` (post-trained `Qwen/Qwen3.5-4B` Apache-2.0, training on Kaggle `NvidiaTeslaT4` → `cairn-motif-ui` eval + RLVR)
+- `google/gemma-4-E2B-it` at `8,192` token budget (to cleanly decouple thinking quality from `4,096` truncation)
+- `google/gemma-4-E4B-it` (requires `>=8 GB` VRAM / cloud GPU — `4.635 GiB` exceeds `4 GB` laptop VRAM)

@@ -1,7 +1,7 @@
 {
   "report_id": "CAIRN-TR-2026-04",
   "title": "Motif-UI: Compiler- and Browser-Verified Frontend Suite for Compact Multimodal Models (2B-4B)",
-  "status": "baseline_qwen35_4b_complete",
+  "status": "baselines_qwen35_4b_and_gemma4_e2b_complete",
   "repository": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-ui",
   "license": "Apache-2.0",
   "target_models": [
@@ -102,6 +102,86 @@
       "vram_with_chrome": {
         "peak_dedicated_mib": 3768.0,
         "shared_delta_mib": 205.2,
+        "true_full_gpu": false
+      }
+    },
+    {
+      "run_id": "motif-ui-20261226T074817Z",
+      "model": "Gemma-4-E2B-it-Q4_K_M (non-thinking)",
+      "backend": "llama.cpp b13559 CUDA 13.5 (RTX 3050m 4 GB, 8K Q8_0 KV, --reasoning off)",
+      "n": 12,
+      "pass_all_pct": 0.0,
+      "pass_with_repair_pct": 0.0,
+      "raw": {
+        "typecheck_pct": 58.33,
+        "build_pct": 58.33,
+        "runtime_clean_pct": 58.33,
+        "responsive_clean_pct": 58.33,
+        "wcag_contrast_clean_pct": 33.33,
+        "a11y_clean_pct": 58.33,
+        "anti_slop_clean_pct": 58.33,
+        "behavior_passed_pct": 0.0,
+        "mean_reward": 0.4583,
+        "mean_tokens": 3338.8,
+        "mean_tok_per_s": 64.65,
+        "mean_reasoning_chars": 0.0
+      },
+      "after_r1_feedback": {
+        "typecheck_pct": 66.67,
+        "build_pct": 66.67,
+        "runtime_clean_pct": 66.67,
+        "responsive_clean_pct": 66.67,
+        "wcag_contrast_clean_pct": 41.67,
+        "a11y_clean_pct": 41.67,
+        "anti_slop_clean_pct": 66.67,
+        "behavior_passed_pct": 0.0,
+        "mean_reward": 0.5042
+      },
+      "vram_with_chrome": {
+        "baseline_dedicated_mib": 1288.0,
+        "dedicated_delta_mib": 2124.0,
+        "peak_dedicated_mib": 3412.0,
+        "shared_delta_mib": 172.7,
+        "true_full_gpu": false
+      }
+    },
+    {
+      "run_id": "motif-ui-20261226T081624Z",
+      "model": "Gemma-4-E2B-it-Q4_K_M (think@1024)",
+      "backend": "llama.cpp b13559 CUDA 13.5 (RTX 3050m 4 GB, 8K Q8_0 KV, --reasoning on --reasoning-budget 1024)",
+      "n": 12,
+      "pass_all_pct": 0.0,
+      "pass_with_repair_pct": 0.0,
+      "raw": {
+        "typecheck_pct": 33.33,
+        "build_pct": 33.33,
+        "runtime_clean_pct": 33.33,
+        "responsive_clean_pct": 33.33,
+        "wcag_contrast_clean_pct": 25.0,
+        "a11y_clean_pct": 8.33,
+        "anti_slop_clean_pct": 33.33,
+        "behavior_passed_pct": 0.0,
+        "mean_reward": 0.2458,
+        "mean_tokens": 3914.2,
+        "mean_tok_per_s": 58.62,
+        "mean_reasoning_chars": 2890.6
+      },
+      "after_r1_feedback": {
+        "typecheck_pct": 66.67,
+        "build_pct": 66.67,
+        "runtime_clean_pct": 66.67,
+        "responsive_clean_pct": 66.67,
+        "wcag_contrast_clean_pct": 41.67,
+        "a11y_clean_pct": 25.0,
+        "anti_slop_clean_pct": 66.67,
+        "behavior_passed_pct": 0.0,
+        "mean_reward": 0.4875
+      },
+      "vram_with_chrome": {
+        "baseline_dedicated_mib": 1513.0,
+        "dedicated_delta_mib": 2088.0,
+        "peak_dedicated_mib": 3601.0,
+        "shared_delta_mib": 200.4,
         "true_full_gpu": false
       }
     }

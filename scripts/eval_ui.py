@@ -192,20 +192,22 @@ def generate_openai_compatible(
     messages: list[dict[str, str]],
     *,
     api_key: str,
+    mode: str = "non_thinking",
     max_new_tokens: int,
     temperature: float,
     top_p: float,
     timeout_sec: int = 180,
-) -> tuple[str, int, float]:
+) -> tuple[str, int, float, int]:
     """Query a local llama-server or OpenAI-compatible /v1/chat/completions endpoint."""
     endpoint = base_url.rstrip("/") + "/chat/completions"
-    payload = {
+    payload: dict[str, Any] = {
         "model": model_name,
         "messages": messages,
         "max_tokens": max_new_tokens,
         "temperature": temperature,
         "top_p": top_p,
         "stream": False,
+        "chat_template_kwargs": {"enable_thinking": mode == "thinking"},
     }
     data = json.dumps(payload).encode("utf-8")
     headers = {
@@ -223,12 +225,14 @@ def generate_openai_compatible(
     elapsed = max(1e-6, time.perf_counter() - t0)
 
     choice = (body.get("choices") or [{}])[0]
-    content = str(choice.get("message", {}).get("content", ""))
+    msg = choice.get("message") or {}
+    content = str(msg.get("content") or "")
+    reasoning_chars = len(str(msg.get("reasoning_content") or ""))
     usage = body.get("usage") or {}
     n_toks = int(usage.get("completion_tokens") or max(1, len(content.split())))
     timings = body.get("timings") or {}
     tps = float(timings.get("predicted_per_second") or (n_toks / elapsed))
-    return content, n_toks, tps
+    return content, n_toks, tps, reasoning_chars
 
 
 def _summarize_records(records: list[dict[str, Any]], model_label: str) -> dict[str, Any]:
@@ -268,6 +272,7 @@ def _summarize_records(records: list[dict[str, Any]], model_label: str) -> dict[
         "mean_reward": round(sum(r["shaped_reward"] for r in records) / n, 4),
         "mean_tokens": round(sum(r["tokens"] for r in records) / n, 1),
         "mean_tok_per_s": round(sum(r["tok_per_s"] for r in records) / n, 2),
+        "mean_reasoning_chars": round(sum(int(r.get("reasoning_chars") or 0) for r in records) / n, 1),
         "mean_verify_ms": round(
             sum(r["verification"].get("timings_ms", {}).get("total", 0) for r in records) / n, 1
         ),
@@ -329,17 +334,19 @@ def evaluate_tasks_for_model(
                 {"role": "user", "content": task.format_user_prompt()},
             ]
 
+            reasoning_chars = 0
             if backend == "reference":
                 raw = f"```tsx\n{task.reference_tsx}\n```\n\n```css\n{task.reference_css}\n```"
                 n_toks = len(raw.split())
                 tps = 0.0
             elif backend == "openai":
                 assert openai_base_url is not None
-                raw, n_toks, tps = generate_openai_compatible(
+                raw, n_toks, tps, reasoning_chars = generate_openai_compatible(
                     openai_base_url,
                     model_id,
                     messages,
                     api_key=api_key,
+                    mode=mode,
                     max_new_tokens=max_new_tokens,
                     temperature=temperature,
                     top_p=top_p,
@@ -381,11 +388,12 @@ def evaluate_tasks_for_model(
                 ]
                 if backend == "openai":
                     assert openai_base_url is not None
-                    raw2, _, _ = generate_openai_compatible(
+                    raw2, _, _, _ = generate_openai_compatible(
                         openai_base_url,
                         model_id,
                         repair_messages,
                         api_key=api_key,
+                        mode=mode,
                         max_new_tokens=max_new_tokens,
                         temperature=temperature,
                         top_p=top_p,
@@ -426,6 +434,7 @@ def evaluate_tasks_for_model(
                 "failure_mode": ver.failure_mode,
                 "tokens": n_toks,
                 "tok_per_s": round(tps, 2),
+                "reasoning_chars": reasoning_chars,
                 "verification": ver.to_dict(),
                 "repair_verification": repair_ver.to_dict() if repair_ver is not None else None,
                 "raw_response": raw,
